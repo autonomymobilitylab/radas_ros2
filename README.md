@@ -40,7 +40,7 @@ This guide contains information about many of the tools and procedures used duri
 - Router for wireless access to the lan network
 - Fusebox
 
-## **Installation**
+## **Quick start/Installation**
  1. Make sure you have the prerequisites listed above installed.
 
  2. Clone the repository and navigate to the `firmware` directory:
@@ -64,19 +64,26 @@ This guide contains information about many of the tools and procedures used duri
     * **IP address:** `192.168.1.2`
     * **Subnet mask:** `255.255.255.0`
 
- 5. Manually start the container to make sure everything works as intended:
+ 5. Activate NUC's hotspot
+   For the first time define a name and password for the hotspot using preferred method (ubuntu settings/terminal).
+   When a connection has been initialized run the command below to make the hotspot activate on boot:
+   ```shell
+   sudo nmcli connection modify Hotspot connection.autoconnect true
+   ```
+
+ 6. Manually start the container to make sure everything works as intended:
 
  ```shell
  docker compose up --build
  ```
 
- 6. Once the container has started successfully, navigate to `http://localhost:8080/` (or `http://192.168.1.2:8080/` when remote) to access the system's web interface. Each sensor is displayed in its own table, with a traffic light indicator in the first column showing its general status. Verify that all sensors show a green status.
+ 7. Once the container has started successfully, navigate to `http://localhost:8080/` (or `http://192.168.1.2:8080/` when remote) to access the system's web interface. Each sensor is displayed in its own table, with a traffic light indicator in the first column showing its general status. Verify that all sensors show a green status.
 
- 7. Once the system's functionality has been verified, stop the container using `Ctrl+C`.
+ 8. Once the system's functionality has been verified, stop the container using `Ctrl+C`.
 
- 8. **(Optional)** Create an unprivileged user account under which the system will run.
+ 9. **(Optional)** Create an unprivileged user account under which the system will run.
 
- 9. Regardless of whether you completed the optional step above, make sure the account used to run the system is automatically logged in at startup. This prevents the NUC from getting stuck on the login screen when the system is powered on.
+ 10. Regardless of whether you completed the optional step above, make sure the account used to run the system is automatically logged in at startup. This prevents the NUC from getting stuck on the login screen when the system is powered on.
 
     Automatic login can be enabled in the Ubuntu settings under:
 
@@ -84,7 +91,7 @@ This guide contains information about many of the tools and procedures used duri
 
  > **Note:** If the Users page is grayed out, click the **"Unlock..."** button in the top-right corner.
 
- 10. Once the functionality of the system has been verified manually, run the systemd service installation script from the `firmware` directory:
+ 11. Once the functionality of the system has been verified manually, run the systemd service installation script from the `firmware` directory:
 
  ```shell
  ./install_service.sh
@@ -92,7 +99,7 @@ This guide contains information about many of the tools and procedures used duri
 
  The script installs and enables the systemd service responsible for starting the RADAS ROS 2 system automatically when the user logs in.
 
- 11. Once the service has been installed successfully, restart the NUC and enter the BIOS (typically by pressing `F2` or `Del`). In the BIOS, enable automatic startup when power is restored.
+ 12. Once the service has been installed successfully, restart the NUC and enter the BIOS (typically by pressing `F2` or `Del`). In the BIOS, enable automatic startup when power is restored.
 
      On the MS-01, this setting can be found under:
 
@@ -100,9 +107,9 @@ This guide contains information about many of the tools and procedures used duri
 
      This ensures that the NUC boots and subsequently logs in automatically when the main power switch is turned on.
 
- 12. Save the BIOS settings and exit. Allow the system to boot into Ubuntu, then navigate to `http://localhost:8080/` (or `http://192.168.1.2:8080/` when accessing remotely) and verify that all sensor status indicators are green.
+ 13. Save the BIOS settings and exit. Allow the system to boot into Ubuntu, then navigate to `http://localhost:8080/` (or `http://192.168.1.2:8080/` when accessing remotely) and verify that all sensor status indicators are green.
 
- 13. The system is now ready for use. From this point onward, it will automatically boot, log in, and start the RADAS ROS 2 system when the power switch on the side of the electrical cabinet is turned on.
+ 14. The system is now ready for use. From this point onward, it will automatically boot, log in, and start the RADAS ROS 2 system when the power switch on the side of the electrical cabinet is turned on.
 
  > **Note:** It has been measured that, from a cold and dark state, the system takes approximately two (2) minutes to start before data acquisition can begin.
 
