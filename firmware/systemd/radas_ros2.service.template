@@ -1,6 +1,7 @@
 [Unit]
 Description=ROS 2 Docker Stack
 Requires=docker.service
+Wants=network-online.target
 After=docker.service network-online.target
 
 [Service]
@@ -12,8 +13,10 @@ Environment="PROJECT_DIR=${PROJECT_DIR}"
 
 ExecStart=/usr/local/bin/start_radas_ros2.sh
 ExecStop=/usr/bin/docker compose down
-Restart=on-failure
+
+Restart=always
 RestartSec=5
+TimeoutStopSec=60
 
 [Install]
 WantedBy=multi-user.target

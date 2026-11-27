@@ -137,6 +137,8 @@ def generate_launch_description():
             executable="hesai_ros_driver_node",
             name="xt32",
             output="screen",
+            respawn=True,
+            respawn_delay=20.0,
             parameters=[
                 {
                     "config_path": "/ros2_ws/config/lidars/xt32.yaml"
@@ -149,6 +151,8 @@ def generate_launch_description():
             executable="hesai_ros_driver_node",
             name="jt128",
             output="screen",
+            respawn=True,
+            respawn_delay=20.0,
             parameters=[
                 {
                     "config_path": "/ros2_ws/config/lidars/jt128.yaml"

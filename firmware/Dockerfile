@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y \
     git \
     wget \
     iproute2 \
+    iputils-ping \
     libasio-dev \
     build-essential \
     cmake \
@@ -79,7 +80,17 @@ RUN echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc && \
 
 # Set up the firmware workspace
 WORKDIR /ros2_ws
-RUN mkdir -p src
+COPY src/ /ros2_ws/src/
+
+# Install firmware dependencies during image build
+RUN apt-get update && \
+    rosdep update && \
+    rosdep install \
+        --from-paths src \
+        --ignore-src \
+        --rosdistro jazzy \
+        -y && \
+    rm -rf /var/lib/apt/lists/*
 
 # setup python .venv for the webUI
 RUN python3 -m venv /ros2_ws/.venv && \
