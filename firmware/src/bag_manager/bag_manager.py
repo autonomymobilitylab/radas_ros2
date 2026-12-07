@@ -31,7 +31,7 @@ class SystemRecorder(Node):
         self.topics = {
             PointCloud2: [
                 '/lidar_points_xt',
-                '/lidar_points_jt',
+                '/lidar_points_jt_corrected',
             ],
             Image: [
                 '/Basler_left/pylon_ros2_camera_node/image_raw',
