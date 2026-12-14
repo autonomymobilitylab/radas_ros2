@@ -173,7 +173,14 @@ def generate_launch_description():
             executable="jt_pointcloud_corrector",
             name="jt_pointcloud_corrector",
             output="screen",
-            parameters=["/ros2_ws/config/extrinsics/jt128/jt_calibration.yaml"],
+            parameters=[
+                "/ros2_ws/config/extrinsics/jt128/jt_calibration.yaml",
+                {
+                    "filter.enabled": True,
+                    "filter.max_intensity": 255.0,
+                    "filter.radius": 0.75,
+                },
+            ],
             remappings=[
                 ("input", "/lidar_points_jt"),
             ],
