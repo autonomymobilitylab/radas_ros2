@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstring>
 #include <memory>
+#include <limits>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -28,6 +29,16 @@ public:
   : Node("jt_pointcloud_corrector", options)
   {
     load_transform_parameters();
+    filter_enabled_ = declare_parameter<bool>("filter.enabled", false);
+    filter_max_intensity_ = declare_parameter<double>("filter.max_intensity", 0.0);
+    const double radius = declare_parameter<double>("filter.radius", 0.0);
+    if (!std::isfinite(radius) || radius < 0.0 ||
+      !std::isfinite(filter_max_intensity_) ||
+      !std::isfinite(radius * radius))
+    {
+      throw std::runtime_error("Invalid intensity/radius filter parameters");
+    }
+    filter_radius_squared_ = radius * radius;
 
     rclcpp::QoS pub_qos(rclcpp::KeepLast(10));
     pub_qos.reliable();
@@ -286,6 +297,52 @@ private:
       sizeof(float));
   }
 
+  template<typename T>
+  static T read_field(const std::uint8_t * point, std::uint32_t offset) noexcept
+  {
+    T value;
+    std::memcpy(&value, point + offset, sizeof(T));
+    return value;
+  }
+
+  static std::size_t intensity_size(std::uint8_t datatype) noexcept
+  {
+    switch (datatype) {
+      case PointField::INT8: case PointField::UINT8: return 1;
+      case PointField::INT16: case PointField::UINT16: return 2;
+      case PointField::INT32: case PointField::UINT32:
+      case PointField::FLOAT32: return 4;
+      case PointField::FLOAT64: return 8;
+      default: return 0;
+    }
+  }
+
+  static double read_intensity(const std::uint8_t * point, const PointField & field) noexcept
+  {
+    switch (field.datatype) {
+      case PointField::INT8: return read_field<std::int8_t>(point, field.offset);
+      case PointField::UINT8: return read_field<std::uint8_t>(point, field.offset);
+      case PointField::INT16: return read_field<std::int16_t>(point, field.offset);
+      case PointField::UINT16: return read_field<std::uint16_t>(point, field.offset);
+      case PointField::INT32: return read_field<std::int32_t>(point, field.offset);
+      case PointField::UINT32: return read_field<std::uint32_t>(point, field.offset);
+      case PointField::FLOAT32: return read_field<float>(point, field.offset);
+      case PointField::FLOAT64: return read_field<double>(point, field.offset);
+      default: return std::numeric_limits<double>::quiet_NaN();
+    }
+  }
+
+  bool should_remove(const std::uint8_t * point, const XyzOffsets & offsets,
+    const PointField & intensity_field) const noexcept
+  {
+    const double x = read_field<float>(point, offsets.x);
+    const double y = read_field<float>(point, offsets.y);
+    const double z = read_field<float>(point, offsets.z);
+    const double intensity = read_intensity(point, intensity_field);
+    return std::isfinite(intensity) && intensity <= filter_max_intensity_ &&
+           x * x + y * y + z * z <= filter_radius_squared_;
+  }
+
   void point_cloud_callback(PointCloud2::UniquePtr cloud)
   {
     if (!cloud) {
@@ -339,6 +396,33 @@ private:
       return;
     }
 
+    const PointField * intensity_field = nullptr;
+    if (filter_enabled_) {
+      for (const auto & field : cloud->fields) {
+        if (field.name == "intensity") {
+          const auto size = intensity_size(field.datatype);
+          if (field.count == 1U && size != 0U &&
+            field.offset <= cloud->point_step && size <= cloud->point_step - field.offset)
+          {
+            intensity_field = &field;
+          }
+          break;
+        }
+      }
+      if (!intensity_field) {
+        RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 5000,
+          "Filter enabled but input has no valid scalar intensity field");
+        return;
+      }
+      const auto count = static_cast<std::uint64_t>(cloud->width) * cloud->height;
+      if (count > std::numeric_limits<std::uint32_t>::max() / cloud->point_step) {
+        RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 5000,
+          "Cloud too large for flattened PointCloud2 layout");
+        return;
+      }
+    }
+    std::size_t write_offset = 0;
+
     /*
      * Respect row_step so organized point clouds and row padding are
      * handled correctly. For ordinary LiDAR clouds, height is usually 1.
@@ -352,9 +436,28 @@ private:
         column < cloud->width;
         ++column)
       {
+        if (intensity_field && should_remove(point, *offsets, *intensity_field)) {
+          point += cloud->point_step;
+          continue;
+        }
         transform_point(point, *offsets);
+        if (intensity_field) {
+          auto * destination = cloud->data.data() + write_offset;
+          if (destination != point) {
+            std::memmove(destination, point, cloud->point_step);
+          }
+          write_offset += cloud->point_step;
+        }
         point += cloud->point_step;
       }
+    }
+
+    if (intensity_field) {
+      // Compact in place, retaining every field of each surviving point.
+      cloud->height = 1U;
+      cloud->width = static_cast<std::uint32_t>(write_offset / cloud->point_step);
+      cloud->row_step = static_cast<std::uint32_t>(write_offset);
+      cloud->data.resize(write_offset);
     }
 
     /*
@@ -370,6 +473,9 @@ private:
   rclcpp::Subscription<PointCloud2>::SharedPtr subscription_;
 
   std::string output_frame_;
+  bool filter_enabled_{false};
+  double filter_max_intensity_{0.0};
+  double filter_radius_squared_{0.0};
 
   float tx_{0.0F};
   float ty_{0.0F};
