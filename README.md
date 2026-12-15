@@ -21,7 +21,7 @@ The sensors and their specifications are listed in more detail in the table belo
  - RTK-GNSS: [Ardusimple simpleRTK 4 Heading](https://www.ardusimple.com/product/simplertk-4-heading/)
 
 # Guide
-This guide contains information about many of the tools and procedures used during development. It does not necessarily reflect the final deployed system.
+This root readme contains information about many of the tools and procedures used during development. It does not necessarily reflect the final deployed system. For more detailed usage instructions see the [RADASdoc.md](./documentation/RADASdoc.md) file inside the documentation folder
 
 ## **Prerequisites**
 
@@ -46,11 +46,11 @@ This guide contains information about many of the tools and procedures used duri
  2. Clone the repository and navigate to the `firmware` directory:
 
  ```shell
- git clone https://github.com/joevento/radas_ros2.git
+ git clone https://github.com/autonomymobilitylab/radas_ros2.git
  cd ./radas_ros2/firmware
  ```
 
- 3. Create an .env with the following keys:
+ 3. Create an `.env` with the following keys:
  ```text
  PROJECT_DIR=/full/path/to/radas_ros2/firmware/folder
  SERVICE_USER=user account to be used for systemctl
@@ -64,12 +64,16 @@ This guide contains information about many of the tools and procedures used duri
     * **IP address:** `192.168.1.2`
     * **Subnet mask:** `255.255.255.0`
 
- 5. Activate NUC's hotspot
-   For the first time define a name and password for the hotspot using preferred method (ubuntu settings/terminal).
-   When a connection has been initialized run the command below to make the hotspot activate on boot:
-   ```shell
-   sudo nmcli connection modify Hotspot connection.autoconnect true
-   ```
+ 5. Set the NUC to automatically join the hotspot `RadasNet`:
+ ```shell
+ sudo nmcli --ask device wifi connect "RadasNet"
+ sudo nmcli connection modify "RadasNet" \
+  802-11-wireless.bssid "" \
+  connection.autoconnect yes \
+  connection.autoconnect-retries 0 \
+  connection.autoconnect-priority 100 \
+  connection.permissions ""
+ ```
 
  6. Manually start the container to make sure everything works as intended:
 
@@ -77,7 +81,7 @@ This guide contains information about many of the tools and procedures used duri
  docker compose up --build
  ```
 
- 7. Once the container has started successfully, navigate to `http://localhost:8080/` (or `http://192.168.1.2:8080/` when remote) to access the system's web interface. Each sensor is displayed in its own table, with a traffic light indicator in the first column showing its general status. Verify that all sensors show a green status.
+ 7. Once the container has started successfully, navigate to `http://localhost:8080/` (or `http://192.168.1.2:8080/` when remote) to access the system's web interface. Each sensor is displayed in its own row, with a traffic light indicator in the first column showing its general status. Verify that all sensors show a green status.
 
  8. Once the system's functionality has been verified, stop the container using `Ctrl+C`.
 
@@ -85,9 +89,9 @@ This guide contains information about many of the tools and procedures used duri
 
  10. Regardless of whether you completed the optional step above, make sure the account used to run the system is automatically logged in at startup. This prevents the NUC from getting stuck on the login screen when the system is powered on.
 
-    Automatic login can be enabled in the Ubuntu settings under:
+      * Automatic login can be enabled in the Ubuntu settings under:
 
-    `System -> Users -> Automatic Login`
+          `System -> Users -> Automatic Login`
 
  > **Note:** If the Users page is grayed out, click the **"Unlock..."** button in the top-right corner.
 
@@ -97,7 +101,7 @@ This guide contains information about many of the tools and procedures used duri
  ./install_service.sh
  ```
 
- The script installs and enables the systemd service responsible for starting the RADAS ROS 2 system automatically when the user logs in.
+ The script installs and enables the systemd service responsible for starting the RADAS ROS 2 system automatically when the user logs in. Install service.sh also prebuilds the docker container and updates the installed packages so internet connection is required for this step.
 
  12. Once the service has been installed successfully, restart the NUC and enter the BIOS (typically by pressing `F2` or `Del`). In the BIOS, enable automatic startup when power is restored.
 
