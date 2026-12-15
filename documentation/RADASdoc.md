@@ -6,7 +6,7 @@ ___
 # Overview
 The Rugged ATV Data Acquisition System (or RADAS) is a modular, plug-and-play sensor solution intended for capturing data in unstructured, forested areas. The purpose of this document is to provide a new user of the system with the expertise and know-how to initialize, operate and troubleshoot the system. 
 
-The system is comprised of a central PC/NUC, 6 ethernet devices connected via a switch and 3 USB-devices. The devices used are:
+The system is comprised of a central PC/NUC, 5 ethernet devices connected via a switch and 3 USB-devices. The devices used are:
 
 | Device name                  | Device type          | Connection to NUC |
 | ---------------------------- | -------------------- | ----------------- |
@@ -20,6 +20,18 @@ The system is comprised of a central PC/NUC, 6 ethernet devices connected via a 
 | FTDI UM232H                  | USB to GPIO breakout | USB               |
 | Ardusimple SimpleRTK4 H      | RTK GNSS-module      | USB               |
 
+___
+# Quick start
+
+1. Set up a mobile hotspot. This is required for the NTRIP client. The network name must be `RadasNet`, and the password must be the same as for the NUC (found on the inside of the enclosure).
+
+2. Connect the main positive and negative terminals to your power supply using a suitable connector (AUX plug, Abiko connectors, etc.).
+
+3. Turn on the primary power switch and wait for the system to start up.
+
+4. Open `http://192.168.1.2:8080` on a device of your choice and check the status of the sensors. Make sure the device is connected to the hotspot.
+
+5. Once all sensor status indicators are green, you may start data collection using the buttons at the top of the page.
 ___
 # Usage
 ### Powering the system
@@ -67,16 +79,22 @@ For both types of calibration, you will need the specific kind of calibration ta
 - Calibration target: checkerboard pattern target
 ![Image of intrinsic calibration target](./images/intrinsic.jpeg)
 Intrinsic calibration is used to determine the focal length, principal points and lens distortion of the cameras. Knowing these values, we can correct the lens distortion introduced especially by wide-FOV lenses to achieve a flatter, rectified image. 
+==TODO:==
+How to do calib 
 ### Extrinsic calibration
 - Calibration target: target with ArUco Markers and 3 circular cutouts
 ![Image of extrinsic calibration targe](./images/extrinsic.jpeg)
 
-Extrinsic calibration is used to determine the translation and rotation matrices between the "root" sensor (XT32 LIDAR) and one of the 4 remaining sensors (JT128 LIDAR or Basler RGB cameras). Knowing these translation and rotation matrices between the sensors enables us to overlap and align their data ==PICTURE OF THE ALIGNED FRAMES==. 
+Extrinsic calibration is used to determine the translation and rotation matrices between the "root" sensor (XT32 LIDAR) and one of the 4 remaining sensors (JT128 LIDAR or Basler RGB cameras). Knowing these translation and rotation matrices between the sensors enables us to overlap and align their data ==PICTURE OF THE ALIGNED FRAMES==.  
+==TODO:==
+How to do calib
 >**Note:** You can use the big CTOUCH-screen located at the garage to have an easier time viewing your target positioning
 ___
 # Software and operation overview
 ### Docker
-Docker containerization is used 
+Docker containerization is used  
+==TODO:==
+Explain more about docker, steal from otto's slides?
 
 ### ROS 2
 
