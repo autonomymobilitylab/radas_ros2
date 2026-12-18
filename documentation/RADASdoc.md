@@ -80,6 +80,7 @@ ___
 Calibration is an important step of in the operation of the system, but it isn't listed in the usage section as the sensor rack calibration has to be repeated only when the system changes: components are replaced or their positions are moved relative to each other. 
 
 For both types of calibration, you will need the specific kind of calibration target suitable for the type of calibration. Both targets can be found at the garage.
+
 ### Intrinsic calibration
 - Calibration target: checkerboard pattern target
 
@@ -91,11 +92,13 @@ Instructions on how to run calibration can be found in the [calibration.md](../f
 
 ### Extrinsic calibration
 - Calibration target: target with ArUco Markers and 3 circular cutouts
-![Image of extrinsic calibration targe](./images/extrinsic.jpeg)
+
+<img src="./images/extrinsic.jpeg" alt="Image of extrinsic calibration target" width="500"/>
+
 
 Extrinsic calibration is used to determine the translation and rotation matrices between the "root" sensor (XT32 LIDAR) and one of the 4 remaining sensors (JT128 LIDAR or Basler RGB cameras). Knowing these translation and rotation matrices between the sensors enables us to overlap and align their data ==PICTURE OF THE ALIGNED FRAMES==.  
-==TODO:==
-How to do calib
+
+Instructions on how to run calibration can be found in the [calibration.md](../firmware/src/calibration/Calibration.md) file. TLDR of it is to run [launch_extrinsic_calibration.sh](../firmware/src/calibration/launch_extrinsic_calibration.sh), choose which extrinsic calibration you wish to perform, place the target in the blue box which appears and press `Capture Target Observation`
 >**Note:** You can use the big CTOUCH-screen located at the garage to have an easier time viewing your target positioning
 ___
 # Software and operation overview
