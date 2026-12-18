@@ -41,7 +41,9 @@ The sensor rack only has 2 required connections to function: DC + and DC -. Powe
 
 > **Note:** It is possible to power all the main components via their original AC adapters in troubleshooting scenarios. These AC adapters are not attached to the system, but they can be found at the lab instead. Doing this will bypass most of the elements, such as main power switch, power indicator lights and fusing described below
 
-After the power has been connected, turn the main power switch from the position **OFF** to **ON** ==PICTURE HERE==
+After the power has been connected, turn the main power switch from the position **OFF** to **ON**
+
+<img src="./images/power_switch.jpeg" alt="Image of power switch" width="715"/>
 
 The system being powered should be indicated by the main power led turning on ==PICTURE HERE==
 
