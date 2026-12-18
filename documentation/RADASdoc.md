@@ -45,7 +45,10 @@ After the power has been connected, turn the main power switch from the position
 
 <img src="./images/power_switch.jpeg" alt="Image of power switch" width="715"/>
 
-The system being powered should be indicated by the main power led turning on ==PICTURE HERE==
+The system being powered should be indicated by the main power led turning on
+
+<img src="./images/power_on_led.jpeg" alt="Image of the power led being on" width="715"/>
+
 
 > **Troubleshoot:** If the main power led does not turn on or the rest of the system lacks all signs of life (LIDARs aren't audibly spinning, status led remains off) , check the main 20 A fuse inside the electrical cabinet. If it's blown, replace it. In other cases, check your power supply and finally change to powering the system via the AC adapters. 
 ### Recording via the provided Web UI
