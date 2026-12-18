@@ -82,10 +82,13 @@ Calibration is an important step of in the operation of the system, but it isn't
 For both types of calibration, you will need the specific kind of calibration target suitable for the type of calibration. Both targets can be found at the garage.
 ### Intrinsic calibration
 - Calibration target: checkerboard pattern target
-![Image of intrinsic calibration target](./images/intrinsic.jpeg)
-Intrinsic calibration is used to determine the focal length, principal points and lens distortion of the cameras. Knowing these values, we can correct the lens distortion introduced especially by wide-FOV lenses to achieve a flatter, rectified image. 
-==TODO:==
-How to do calib 
+
+<img src="./images/intrinsic.jpeg" alt="Image of intrinsic calibration target" width="500"/>
+
+Intrinsic calibration is used to determine the focal length, principal points and lens distortion of the cameras. Knowing these values, we can correct the lens distortion introduced especially by wide-FOV lenses to achieve a flatter, rectified image.
+
+Instructions on how to run calibration can be found in the [calibration.md](../firmware/src/calibration/Calibration.md) file. TLDR of it is to run [camera_intrinsics_calibration.sh](../firmware/src/calibration/camera_intrinsics_calibration.sh), choose which camera to calibrate and then move and rotate the target until progress bars are filled. When the bars are full press `CALIBRATE` and then `SAVE` close the GUI and follow the instructions in the shell.
+
 ### Extrinsic calibration
 - Calibration target: target with ArUco Markers and 3 circular cutouts
 ![Image of extrinsic calibration targe](./images/extrinsic.jpeg)
